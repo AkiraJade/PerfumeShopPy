@@ -5,7 +5,7 @@ import sys
 
 DATA_FILE = "inventory.json"
 CATEGORIES = ["Men", "Women", "Unisex", "Luxury", "Perfume Oils"]
-WIDTH = 100
+WIDTH = 140
 
 
 # ==================== UI Utilities ==================== #
@@ -28,6 +28,20 @@ def center_with_border(text, width=WIDTH):
     left = total_padding // 2
     right = total_padding - left
     print("|" + " " * left + text + " " * right + "|")
+
+
+def show_banner():
+    """Display top ASCII Art banner."""
+    clear_screen()
+    border(WIDTH)
+    center_with_border(" ___  ___ ___  ___ _  _ __  __ ___   ___ _  _  ___  ___ ", WIDTH)
+    center_with_border("| _ \\/ _ \\ _ \\/ F || ||  \\/  | __| / __| || |/ _ \\| _ \\", WIDTH)
+    center_with_border("|  _/ ___/   /| _ || || |\\/| | _|  \\__ \\ __ | (_) |  _/", WIDTH)
+    center_with_border("|_|  |_| |_|_\\|_||_||_||_|  |_|___| |___/_||_\\___/|_|  ", WIDTH)
+    center_with_border("", WIDTH)
+    center_with_border("WELCOME TO PERFUME SHOP MANAGEMENT SYSTEM", WIDTH)
+    center_with_border("PREMIUM FRAGRANCE COLLECTION", WIDTH)
+    border(WIDTH)
 
 
 def pause():
@@ -511,9 +525,8 @@ def main():
     inventory = load_inventory()
 
     while True:
-        clear_screen()
-        border()
-        center_with_border("PERFUME SHOP MANAGEMENT SYSTEM")
+        show_banner()
+        center_with_border("MAIN MENU")
         border()
         center_with_border("1. Shop")
         center_with_border("2. Inventory")
