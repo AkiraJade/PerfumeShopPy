@@ -2,8 +2,11 @@ import datetime
 import os
 import sys
 
-CATEGORIES = ["Men", "Women", "Unisex", "Luxury", "Perfume Oils"]
-WIDTH = 140
+# Tuple for immutable categories
+CATEGORIES = ("Men", "Women", "Unisex", "Luxury", "Perfume Oils")
+
+# Tuple for UI configuration (WIDTH, BANNER_TITLE, SUBTITLE)
+UI_CONFIG = (140, "WELCOME TO PERFUME SHOP MANAGEMENT SYSTEM", "PREMIUM FRAGRANCE COLLECTION")
 
 
 # ==================== UI Utilities ==================== #
@@ -12,12 +15,12 @@ def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
 
-def border(width=WIDTH):
+def border(width=UI_CONFIG[0]):
     """Print top or bottom border line."""
     print("+" + "-" * (width - 2) + "+")
 
 
-def center_with_border(text, width=WIDTH):
+def center_with_border(text, width=UI_CONFIG[0]):
     """Print centered text inside side borders."""
     if len(text) >= width - 4:
         print("| " + text + " |")
@@ -31,17 +34,18 @@ def center_with_border(text, width=WIDTH):
 def show_banner():
     """Display top ASCII Art banner."""
     clear_screen()
-    border(WIDTH)
-    center_with_border(" ____            __                      ____  _                 ", WIDTH)
-    center_with_border("|  _ \\ ___ _ __ / _|_   _ _ __ ___   ___/ ___|| |__   ___  _ __  ", WIDTH)
-    center_with_border("| |_) / _ \\ '__| |_| | | | '_ ` _ \\ / _ \\___ \\| '_ \\ / _ \\| '_ \\ ", WIDTH)
-    center_with_border("|  __/  __/ |  |  _| |_| | | | | | |  __/___) | | | | (_) | |_) |", WIDTH)
-    center_with_border("|_|   \\___|_|  |_|  \\__,_|_| |_| |_|\\___|____/|_| |_|\\___/| .__/ ", WIDTH)
-    center_with_border("                                                           |_|    ", WIDTH)
-    center_with_border("", WIDTH)
-    center_with_border("WELCOME TO PERFUME SHOP MANAGEMENT SYSTEM", WIDTH)
-    center_with_border("PREMIUM FRAGRANCE COLLECTION", WIDTH)
-    border(WIDTH)
+    width = UI_CONFIG[0]
+    border(width)
+    center_with_border(" ____            __                      ____  _                 ", width)
+    center_with_border("|  _ \\ ___ _ __ / _|_   _ _ __ ___   ___/ ___|| |__   ___  _ __  ", width)
+    center_with_border("| |_) / _ \\ '__| |_| | | | '_ ` _ \\ / _ \\___ \\| '_ \\ / _ \\| '_ \\ ", width)
+    center_with_border("|  __/  __/ |  |  _| |_| | | | | | |  __/___) | | | | (_) | |_) |", width)
+    center_with_border("|_|   \\___|_|  |_|  \\__,_|_| |_| |_|\\___|____/|_| |_|\\___/| .__/ ", width)
+    center_with_border("                                                           |_|    ", width)
+    center_with_border("", width)
+    center_with_border(UI_CONFIG[1], width)
+    center_with_border(UI_CONFIG[2], width)
+    border(width)
 
 
 def pause():
@@ -51,19 +55,22 @@ def pause():
 
 # ==================== Data Utilities ==================== #
 def get_initial_inventory():
-    """Initialize starting sample inventory in memory."""
+    """
+    Initialize starting inventory in memory using List of Dictionaries.
+    Each item is a dictionary representing perfume details.
+    """
     return [
-        {"id": 1, "name": "Bleu de Chanel", "brand": "Chanel", "category": "Men", "price": 140.00, "quantity": 10},
-        {"id": 2, "name": "Sauvage Elixir", "brand": "Dior", "category": "Men", "price": 160.00, "quantity": 5},
-        {"id": 3, "name": "Baccarat Rouge 540", "brand": "MFK", "category": "Unisex", "price": 325.00, "quantity": 3},
-        {"id": 4, "name": "Black Opium", "brand": "YSL", "category": "Women", "price": 130.00, "quantity": 0},
-        {"id": 5, "name": "Royal Oud", "brand": "Creed", "category": "Luxury", "price": 445.00, "quantity": 4},
-        {"id": 6, "name": "Arabian Amber Oil", "brand": "Attar", "category": "Perfume Oils", "price": 85.00, "quantity": 12}
+        {"id": 1, "name": "Bleu de Chanel", "brand": "Chanel", "category": CATEGORIES[0], "price": 140.00, "quantity": 10},
+        {"id": 2, "name": "Sauvage Elixir", "brand": "Dior", "category": CATEGORIES[0], "price": 160.00, "quantity": 5},
+        {"id": 3, "name": "Baccarat Rouge 540", "brand": "MFK", "category": CATEGORIES[2], "price": 325.00, "quantity": 3},
+        {"id": 4, "name": "Black Opium", "brand": "YSL", "category": CATEGORIES[1], "price": 130.00, "quantity": 0},
+        {"id": 5, "name": "Royal Oud", "brand": "Creed", "category": CATEGORIES[3], "price": 445.00, "quantity": 4},
+        {"id": 6, "name": "Arabian Amber Oil", "brand": "Attar", "category": CATEGORIES[4], "price": 85.00, "quantity": 12}
     ]
 
 
 def get_next_id(inventory):
-    """Get next available ID."""
+    """Dynamically get next available ID from the inventory list."""
     return max([item["id"] for item in inventory], default=0) + 1
 
 
@@ -92,7 +99,7 @@ def get_int(prompt):
 
 
 def select_category():
-    """Prompt user to choose a category."""
+    """Prompt user to choose a category dynamically from CATEGORIES tuple."""
     border()
     center_with_border("SELECT CATEGORY")
     border()
@@ -101,15 +108,26 @@ def select_category():
     border()
     
     while True:
-        choice = input("Choose category (1-5): ").strip()
+        choice = input(f"Choose category (1-{len(CATEGORIES)}): ").strip()
         if choice.isdigit() and 1 <= int(choice) <= len(CATEGORIES):
             return CATEGORIES[int(choice) - 1]
         print("Invalid choice. Try again.")
 
 
+def display_menu(title, options):
+    """Generic reusable function to display any bordered menu from a tuple/list of options."""
+    clear_screen()
+    border()
+    center_with_border(title)
+    border()
+    for idx, option in enumerate(options, 1):
+        center_with_border(f"{idx}. {option}")
+    border()
+
+
 # ==================== Inventory Functions ==================== #
 def add_item(inventory):
-    """Add a new perfume to inventory in memory."""
+    """Add a new perfume item (Dictionary) into inventory (List)."""
     clear_screen()
     border()
     center_with_border("ADD NEW PERFUME")
@@ -144,7 +162,7 @@ def add_item(inventory):
 
 
 def view_items(inventory):
-    """View inventory items."""
+    """View inventory items dynamically."""
     clear_screen()
     border()
     center_with_border("VIEW INVENTORY")
@@ -156,8 +174,9 @@ def view_items(inventory):
         pause()
         return
 
-    center_with_border("1. View All Items")
-    center_with_border("2. Filter by Category")
+    view_options = ("View All Items", "Filter by Category")
+    for idx, opt in enumerate(view_options, 1):
+        center_with_border(f"{idx}. {opt}")
     border()
     choice = input("Choose option: ").strip()
 
@@ -195,7 +214,7 @@ def view_items(inventory):
 
 
 def restock_item(inventory):
-    """Restock an existing perfume item."""
+    """Restock an existing perfume item stock in dictionary."""
     clear_screen()
     border()
     center_with_border("RESTOCK PERFUME ITEM")
@@ -233,7 +252,7 @@ def restock_item(inventory):
 
 
 def update_item(inventory):
-    """Update existing perfume details."""
+    """Update existing perfume details inside dictionary."""
     clear_screen()
     border()
     center_with_border("UPDATE PERFUME ITEM")
@@ -291,7 +310,7 @@ def update_item(inventory):
 
 
 def delete_item(inventory):
-    """Delete a perfume item."""
+    """Delete a perfume item from inventory list."""
     clear_screen()
     border()
     center_with_border("DELETE PERFUME ITEM")
@@ -324,21 +343,20 @@ def delete_item(inventory):
 
 
 def inventory_menu(inventory):
-    """Inventory management menu."""
+    """Inventory management menu using tuples for options."""
+    options = (
+        "Add Item",
+        "View Items",
+        "Restock Item",
+        "Update Item",
+        "Delete Item",
+        "Back to Main Menu"
+    )
+    
     while True:
-        clear_screen()
-        border()
-        center_with_border("INVENTORY MANAGEMENT")
-        border()
-        center_with_border("1. Add Item")
-        center_with_border("2. View Items")
-        center_with_border("3. Restock Item")
-        center_with_border("4. Update Item")
-        center_with_border("5. Delete Item")
-        center_with_border("6. Back to Main Menu")
-        border()
-
-        choice = input("Choose option: ").strip()
+        display_menu("INVENTORY MANAGEMENT", options)
+        choice = input(f"Choose option (1-{len(options)}): ").strip()
+        
         if choice == "1":
             add_item(inventory)
         elif choice == "2":
@@ -355,7 +373,7 @@ def inventory_menu(inventory):
 
 # ==================== Shopping & Cart ==================== #
 def add_to_cart(inventory, cart):
-    """Add item to shopping cart."""
+    """Add item dictionary into cart list."""
     clear_screen()
     border()
     center_with_border("AVAILABLE PRODUCTS")
@@ -465,7 +483,7 @@ def view_cart(cart):
 
 
 def checkout(inventory, cart):
-    """Process payment checkout and print receipt."""
+    """Process payment checkout and print receipt using tuples and dicts."""
     clear_screen()
     border()
     center_with_border("CHECKOUT")
@@ -516,9 +534,15 @@ def checkout(inventory, cart):
         center_with_border(row)
 
     border()
-    center_with_border(f"TOTAL AMOUNT: ${total:.2f}")
-    center_with_border(f"PAYMENT RECEIVED: ${payment:.2f}")
-    center_with_border(f"CHANGE RETURNED: ${change:.2f}")
+    # Using tuple to format receipt totals cleanly
+    receipt_summary = (
+        f"TOTAL AMOUNT: ${total:.2f}",
+        f"PAYMENT RECEIVED: ${payment:.2f}",
+        f"CHANGE RETURNED: ${change:.2f}"
+    )
+    for line in receipt_summary:
+        center_with_border(line)
+
     border()
     center_with_border("THANK YOU FOR YOUR PURCHASE!")
     border()
@@ -528,20 +552,19 @@ def checkout(inventory, cart):
 
 
 def shop_menu(inventory):
-    """Shopping menu."""
+    """Shopping menu using tuple options."""
     cart = []
-    while True:
-        clear_screen()
-        border()
-        center_with_border("PERFUME SHOP")
-        border()
-        center_with_border("1. Add to Cart")
-        center_with_border("2. View Cart")
-        center_with_border("3. Checkout")
-        center_with_border("4. Back to Main Menu")
-        border()
+    options = (
+        "Add to Cart",
+        "View Cart",
+        "Checkout",
+        "Back to Main Menu"
+    )
 
-        choice = input("Choose option: ").strip()
+    while True:
+        display_menu("PERFUME SHOP", options)
+        choice = input(f"Choose option (1-{len(options)}): ").strip()
+        
         if choice == "1":
             add_to_cart(inventory, cart)
         elif choice == "2":
@@ -556,17 +579,18 @@ def shop_menu(inventory):
 def main():
     """Main application loop."""
     inventory = get_initial_inventory()
+    main_options = ("Shop", "Inventory", "Exit")
 
     while True:
         show_banner()
+        border()
         center_with_border("MAIN MENU")
         border()
-        center_with_border("1. Shop")
-        center_with_border("2. Inventory")
-        center_with_border("3. Exit")
+        for idx, opt in enumerate(main_options, 1):
+            center_with_border(f"{idx}. {opt}")
         border()
 
-        choice = input("Choose option: ").strip()
+        choice = input(f"Choose option (1-{len(main_options)}): ").strip()
         if choice == "1":
             shop_menu(inventory)
         elif choice == "2":
