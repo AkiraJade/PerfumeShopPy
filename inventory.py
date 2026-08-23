@@ -186,14 +186,55 @@ def view_items(inventory):
         pause()
         return
 
-    header = f"{'ID':<4} | {'Name':<22} | {'Brand':<18} | {'Category':<14} | {'Price ($)':<10} | {'Stock':<6}"
+    header = f"{'ID':<4} | {'Name':<22} | {'Brand':<18} | {'Category':<14} | {'Price ($)':<10} | {'Stock Status':<14}"
     center_with_border(header)
     border()
 
     for i in items:
-        row = f"{i['id']:<4} | {i['name']:<22} | {i['brand']:<18} | {i['category']:<14} | ${i['price']:<9.2f} | {i['quantity']:<6}"
+        qty = i.get("quantity", 0)
+        stock_str = "OUT OF STOCK" if qty == 0 else str(qty)
+        row = f"{i['id']:<4} | {i['name']:<22} | {i['brand']:<18} | {i['category']:<14} | ${i['price']:<9.2f} | {stock_str:<14}"
         center_with_border(row)
 
+    border()
+    pause()
+
+
+def restock_item(inventory):
+    """Restock an existing perfume item."""
+    clear_screen()
+    border()
+    center_with_border("RESTOCK PERFUME ITEM")
+    border()
+
+    if not inventory:
+        center_with_border("Inventory is empty.")
+        border()
+        pause()
+        return
+
+    item_id = get_int("Enter Item ID to restock: ")
+    item = next((i for i in inventory if i["id"] == item_id), None)
+
+    if not item:
+        print(f"No item found with ID {item_id}.")
+        pause()
+        return
+
+    current_qty = item.get("quantity", 0)
+    print(f"\nItem: '{item['name']}' | Current Stock: {'OUT OF STOCK' if current_qty == 0 else current_qty}")
+    added_qty = get_int("Enter quantity to add to stock: ")
+
+    if added_qty <= 0:
+        print("Quantity to add must be greater than 0.")
+        pause()
+        return
+
+    item["quantity"] = current_qty + added_qty
+    save_inventory(inventory)
+
+    border()
+    center_with_border(f"SUCCESS: Restocked '{item['name']}'! New Stock: {item['quantity']}")
     border()
     pause()
 
@@ -300,9 +341,10 @@ def inventory_menu(inventory):
         border()
         center_with_border("1. Add Item")
         center_with_border("2. View Items")
-        center_with_border("3. Update Item")
-        center_with_border("4. Delete Item")
-        center_with_border("5. Back to Main Menu")
+        center_with_border("3. Restock Item")
+        center_with_border("4. Update Item")
+        center_with_border("5. Delete Item")
+        center_with_border("6. Back to Main Menu")
         border()
 
         choice = input("Choose option: ").strip()
@@ -311,10 +353,12 @@ def inventory_menu(inventory):
         elif choice == "2":
             view_items(inventory)
         elif choice == "3":
-            update_item(inventory)
+            restock_item(inventory)
         elif choice == "4":
-            delete_item(inventory)
+            update_item(inventory)
         elif choice == "5":
+            delete_item(inventory)
+        elif choice == "6":
             break
 
 
