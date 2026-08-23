@@ -1,9 +1,7 @@
 import datetime
-import json
 import os
 import sys
 
-DATA_FILE = "inventory.json"
 CATEGORIES = ["Men", "Women", "Unisex", "Luxury", "Perfume Oils"]
 WIDTH = 140
 
@@ -52,21 +50,16 @@ def pause():
 
 
 # ==================== Data Utilities ==================== #
-def load_inventory():
-    """Load inventory list from JSON file."""
-    if not os.path.exists(DATA_FILE):
-        return []
-    try:
-        with open(DATA_FILE, "r") as f:
-            return json.load(f)
-    except Exception:
-        return []
-
-
-def save_inventory(inventory):
-    """Save inventory list to JSON file."""
-    with open(DATA_FILE, "w") as f:
-        json.dump(inventory, f, indent=4)
+def get_initial_inventory():
+    """Initialize starting sample inventory in memory."""
+    return [
+        {"id": 1, "name": "Bleu de Chanel", "brand": "Chanel", "category": "Men", "price": 140.00, "quantity": 10},
+        {"id": 2, "name": "Sauvage Elixir", "brand": "Dior", "category": "Men", "price": 160.00, "quantity": 5},
+        {"id": 3, "name": "Baccarat Rouge 540", "brand": "MFK", "category": "Unisex", "price": 325.00, "quantity": 3},
+        {"id": 4, "name": "Black Opium", "brand": "YSL", "category": "Women", "price": 130.00, "quantity": 0},
+        {"id": 5, "name": "Royal Oud", "brand": "Creed", "category": "Luxury", "price": 445.00, "quantity": 4},
+        {"id": 6, "name": "Arabian Amber Oil", "brand": "Attar", "category": "Perfume Oils", "price": 85.00, "quantity": 12}
+    ]
 
 
 def get_next_id(inventory):
@@ -116,7 +109,7 @@ def select_category():
 
 # ==================== Inventory Functions ==================== #
 def add_item(inventory):
-    """Add a new perfume to inventory."""
+    """Add a new perfume to inventory in memory."""
     clear_screen()
     border()
     center_with_border("ADD NEW PERFUME")
@@ -143,7 +136,6 @@ def add_item(inventory):
     }
     
     inventory.append(new_item)
-    save_inventory(inventory)
 
     border()
     center_with_border(f"SUCCESS: '{name}' (ID: {new_item['id']}) Added!")
@@ -233,7 +225,6 @@ def restock_item(inventory):
         return
 
     item["quantity"] = current_qty + added_qty
-    save_inventory(inventory)
 
     border()
     center_with_border(f"SUCCESS: Restocked '{item['name']}'! New Stock: {item['quantity']}")
@@ -293,7 +284,6 @@ def update_item(inventory):
         except ValueError:
             print("Invalid quantity. Keeping current value.")
 
-    save_inventory(inventory)
     border()
     center_with_border(f"SUCCESS: Item ID {item_id} updated!")
     border()
@@ -324,7 +314,6 @@ def delete_item(inventory):
     confirm = input(f"Are you sure you want to delete '{item['name']}'? (y/N): ").strip().lower()
     if confirm == 'y':
         inventory.remove(item)
-        save_inventory(inventory)
         border()
         center_with_border(f"Item ID {item_id} deleted successfully.")
         border()
@@ -503,12 +492,10 @@ def checkout(inventory, cart):
 
     change = payment - total
 
-    # Deduct stock
+    # Deduct stock in memory
     for cart_item in cart:
         inv_item = next(i for i in inventory if i["id"] == cart_item["id"])
         inv_item["quantity"] -= cart_item["quantity"]
-
-    save_inventory(inventory)
 
     # Receipt
     clear_screen()
@@ -568,7 +555,7 @@ def shop_menu(inventory):
 # ==================== Main Program Loop ==================== #
 def main():
     """Main application loop."""
-    inventory = load_inventory()
+    inventory = get_initial_inventory()
 
     while True:
         show_banner()
