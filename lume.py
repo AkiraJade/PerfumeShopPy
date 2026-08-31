@@ -11,11 +11,11 @@ UI_CONFIG = (140, "WELCOME TO PERFUME SHOP MANAGEMENT SYSTEM", "PREMIUM FRAGRANC
 
 # ANSI Color Codes
 COLOR_RESET = "\033[0m"
-COLOR_MAIN = "\033[36m"     # Cyan for main theme / borders
-COLOR_SUCCESS = "\033[32m"  # Green for success
-COLOR_ERROR = "\033[31m"    # Red for error
-COLOR_QUOTE = "\033[35m"    # Magenta for quotes / sub-text
-COLOR_YELLOW = "\033[33m"   # Yellow for headers / options
+COLOR_MAIN = "\033[38;2;146;131;116m"     # Gruvbox Warm Sand/Muted Brown for borders (low-strain, distinct)
+COLOR_SUCCESS = "\033[38;2;184;187;38m"   # Gruvbox Soft Lime Green for success
+COLOR_ERROR = "\033[38;2;251;73;52m"      # Gruvbox Warm Coral Red for errors
+COLOR_QUOTE = "\033[38;2;211;134;155m"     # Gruvbox Faded Lavender/Purple for quotes & prompts
+COLOR_YELLOW = "\033[38;2;250;189;47m"     # Gruvbox Warm Golden Amber for headers & banners (stands out!)
 
 
 # ==================== UI Utilities ==================== #
@@ -53,8 +53,8 @@ def print_error(msg):
 
 
 def print_main(msg):
-    """Print formatted main message with cyan color."""
-    print(f"{COLOR_MAIN}{msg}{COLOR_RESET}")
+    """Print formatted main message with quote/frost teal color."""
+    print(f"{COLOR_QUOTE}{msg}{COLOR_RESET}")
 
 
 def show_banner():
@@ -62,15 +62,15 @@ def show_banner():
     clear_screen()
     width = UI_CONFIG[0]
     border(width, COLOR_MAIN)
-    center_with_border("      ( )                                                                                ", width, COLOR_MAIN)
-    center_with_border("     (   )                                                                               ", width, COLOR_MAIN)
-    center_with_border("    [=====]                                                                              ", width, COLOR_MAIN)
-    center_with_border("    /  _  \\     _                      __   ____             __                           ", width, COLOR_MAIN)
-    center_with_border("   /  / \\  \\   | |   _   _ _ __ ___   /_/  |  _ \\ __ _ _ __ / _|_   _ _ __ ___  ___       ", width, COLOR_MAIN)
-    center_with_border("  |  |   |  |  | |  | | | | '_ ` _ \\ / _ \\ | |_) / _` | '__| |_| | | | '_ ` _ \\/ __|      ", width, COLOR_MAIN)
-    center_with_border("  |  |___|  |  | |__| |_| | | | | | |  __/ |  __/ (_| | |  |  _| |_| | | | | | \\__ \\      ", width, COLOR_MAIN)
-    center_with_border("  |         |  |_____\\__,_|_| |_| |_|\\___| |_|   \\__,_|_|  |_|  \\__,_|_| |_| |_|___/      ", width, COLOR_MAIN)
-    center_with_border(" \\_________/                                                                            ", width, COLOR_MAIN)
+    center_with_border("      ( )                                                                                ", width, COLOR_YELLOW)
+    center_with_border("     (   )                                                                               ", width, COLOR_YELLOW)
+    center_with_border("    [=====]                                                                              ", width, COLOR_YELLOW)
+    center_with_border("    /  _  \\     _                      __   ____             __                           ", width, COLOR_YELLOW)
+    center_with_border("   /  / \\  \\   | |   _   _ _ __ ___   /_/  |  _ \\ __ _ _ __ / _|_   _ _ __ ___  ___       ", width, COLOR_YELLOW)
+    center_with_border("  |  |   |  |  | |  | | | | '_ ` _ \\ / _ \\ | |_) / _` | '__| |_| | | | '_ ` _ \\/ __|      ", width, COLOR_YELLOW)
+    center_with_border("  |  |___|  |  | |__| |_| | | | | | |  __/ |  __/ (_| | |  |  _| |_| | | | | | \\__ \\      ", width, COLOR_YELLOW)
+    center_with_border("  |         |  |_____\\__,_|_| |_| |_|\\___| |_|   \\__,_|_|  |_|  \\__,_|_| |_| |_|___/      ", width, COLOR_YELLOW)
+    center_with_border(" \\_________/                                                                            ", width, COLOR_YELLOW)
     center_with_border("", width)
     center_with_border(UI_CONFIG[1], width, COLOR_YELLOW)
     center_with_border(UI_CONFIG[2], width, COLOR_YELLOW)
@@ -81,7 +81,7 @@ def show_banner():
 
 def pause():
     """Pause screen before clearing."""
-    input(f"\n{COLOR_MAIN}Press Enter to continue...{COLOR_RESET}")
+    input(f"\n{COLOR_QUOTE}Press Enter to continue...{COLOR_RESET}")
 
 
 # ==================== Data Utilities ==================== #
@@ -181,91 +181,154 @@ def display_inventory_list(inventory):
         center_with_border(row)
 
 
+def show_add_item_header(width=UI_CONFIG[0]):
+    """Display the add perfume ASCII banner/header (Add a Scent)."""
+    border(width)
+    center_with_border(r"    _       _     _           ____                 _   ", width, COLOR_YELLOW)
+    center_with_border(r"   / \   __| | __| |   __ _  / ___|  ___ ___ _ __ | |_ ", width, COLOR_YELLOW)
+    center_with_border(r"  / _ \ / _` |/ _` |  / _` | \___ \ / __/ _ \ '_ \| __|", width, COLOR_YELLOW)
+    center_with_border(r" / ___ \ (_| | (_| | | (_| |  ___) | (_|  __/ | | | |_ ", width, COLOR_YELLOW)
+    center_with_border(r"/_/   \_\__,_|\__,_|  \__,_| |____/ \___\___|_| |_|\__|", width, COLOR_YELLOW)
+    border(width)
+
+
 def add_item(inventory):
     """Add a new perfume item (Dictionary) into inventory (List)."""
-    clear_screen()
-    border()
-    center_with_border("ADD NEW PERFUME")
-    border()
+    while True:
+        clear_screen()
+        width = UI_CONFIG[0]
+        show_add_item_header(width)
+        center_with_border("CURRENT INVENTORY", width, COLOR_YELLOW)
+        border(width)
 
-    name = input("Enter Perfume Name: ").strip()
-    if not name:
-        print("Name cannot be empty.")
+        if not inventory:
+            center_with_border("Inventory is empty.", width)
+            border(width)
+        else:
+            display_inventory_list(inventory)
+            border(width)
+
+        center_with_border("ADD NEW PERFUME", width, COLOR_YELLOW)
+        border(width)
+
+        name = input("Enter Perfume Name (0 to cancel): ").strip()
+        if name == '0':
+            return
+        if not name:
+            print_error("Name cannot be empty.")
+            pause()
+            continue
+
+        brand = input("Enter Brand Name: ").strip()
+        category = select_category()
+        price = get_float("Enter Price ($): ")
+        quantity = get_int("Enter Quantity in Stock: ")
+
+        new_item = {
+            "id": get_next_id(inventory),
+            "name": name,
+            "brand": brand,
+            "category": category,
+            "price": price,
+            "quantity": quantity
+        }
+        
+        inventory.append(new_item)
+
+        border()
+        center_with_border(f"SUCCESS: '{name}' (ID: {new_item['id']}) Added!", text_color=COLOR_SUCCESS)
+        border()
         pause()
         return
 
-    brand = input("Enter Brand Name: ").strip()
-    category = select_category()
-    price = get_float("Enter Price ($): ")
-    quantity = get_int("Enter Quantity in Stock: ")
 
-    new_item = {
-        "id": get_next_id(inventory),
-        "name": name,
-        "brand": brand,
-        "category": category,
-        "price": price,
-        "quantity": quantity
-    }
-    
-    inventory.append(new_item)
-
-    border()
-    center_with_border(f"SUCCESS: '{name}' (ID: {new_item['id']}) Added!", text_color=COLOR_SUCCESS)
-    border()
-    pause()
+def show_view_header(width=UI_CONFIG[0]):
+    """Display the view inventory ASCII banner/header (Scent & See)."""
+    border(width)
+    center_with_border(r" ____                 _      ___     ____            ", width, COLOR_YELLOW)
+    center_with_border(r"/ ___|  ___ ___ _ __ | |_   ( _ )   / ___|  ___  ___ ", width, COLOR_YELLOW)
+    center_with_border(r"\___ \ / __/ _ \ '_ \| __|  / _ \/\ \___ \ / _ \/ _ " + "\\", width, COLOR_YELLOW)
+    center_with_border(r" ___) | (_|  __/ | | | |_  | (_>  <  ___) |  __/  __/", width, COLOR_YELLOW)
+    center_with_border(r"|____/ \___\___|_| |_|\__|  \___/\/ |____/ \___|\___|", width, COLOR_YELLOW)
+    border(width)
 
 
 def view_items(inventory):
     """View inventory items dynamically."""
-    clear_screen()
-    border()
-    center_with_border("VIEW INVENTORY")
-    border()
+    while True:
+        clear_screen()
+        width = UI_CONFIG[0]
+        show_view_header(width)
+        center_with_border("VIEW INVENTORY", width, COLOR_YELLOW)
+        border(width)
 
-    if not inventory:
-        center_with_border("Inventory is empty.")
-        border()
+        if not inventory:
+            center_with_border("Inventory is empty.", width)
+            border(width)
+            pause()
+            return
+
+        view_options = ("View All Items", "Filter by Category")
+        for idx, opt in enumerate(view_options, 1):
+            center_with_border(f"{idx}. {opt}", width)
+        center_with_border("0. Back to Menu", width)
+        border(width)
+        
+        choice = input("Choose option (0 to back): ").strip()
+        if choice == '0':
+            return
+        if not choice:
+            print_error("Option cannot be empty.")
+            pause()
+            continue
+        if choice not in ("1", "2"):
+            print_error("Invalid option. Please try again.")
+            pause()
+            continue
+
+        items = inventory
+        title = "ALL ITEMS"
+
+        if choice == "2":
+            selected_cat = select_category()
+            items = [i for i in inventory if i.get("category") == selected_cat]
+            title = f"CATEGORY: {selected_cat.upper()}"
+
+        clear_screen()
+        show_view_header(width)
+        center_with_border(title, width, COLOR_YELLOW)
+        border(width)
+
+        if not items:
+            center_with_border("No items found.", width)
+            border(width)
+            pause()
+            continue
+
+        display_inventory_list(items)
+        border(width)
         pause()
-        return
 
-    view_options = ("View All Items", "Filter by Category")
-    for idx, opt in enumerate(view_options, 1):
-        center_with_border(f"{idx}. {opt}")
-    border()
-    choice = input("Choose option: ").strip()
 
-    items = inventory
-    title = "ALL ITEMS"
-
-    if choice == "2":
-        selected_cat = select_category()
-        items = [i for i in inventory if i.get("category") == selected_cat]
-        title = f"CATEGORY: {selected_cat.upper()}"
-
-    clear_screen()
-    border()
-    center_with_border(title)
-    border()
-
-    if not items:
-        center_with_border("No items found.")
-        border()
-        pause()
-        return
-
-    display_inventory_list(items)
-    border()
-    pause()
+def show_restock_header(width=UI_CONFIG[0]):
+    """Display the restock perfume ASCII banner/header (Re-Scent)."""
+    border(width)
+    center_with_border(r" ____           ____                 _   ", width, COLOR_YELLOW)
+    center_with_border(r"|  _ \ ___     / ___|  ___ ___ _ __ | |_ ", width, COLOR_YELLOW)
+    center_with_border(r"| |_) / _ \____\___ \ / __/ _ \ '_ \| __|", width, COLOR_YELLOW)
+    center_with_border(r"|  _ <  __/_____|__) | (_|  __/ | | | |_ ", width, COLOR_YELLOW)
+    center_with_border(r"|_| \_\___|    |____/ \___\___|_| |_|\__|", width, COLOR_YELLOW)
+    border(width)
 
 
 def restock_item(inventory):
     """Restock an existing perfume item stock in dictionary."""
     while True:
         clear_screen()
-        border()
-        center_with_border("RESTOCK PERFUME ITEM")
-        border()
+        width = UI_CONFIG[0]
+        show_restock_header(width)
+        center_with_border("RESTOCK PERFUME ITEM", width, COLOR_YELLOW)
+        border(width)
 
         if not inventory:
             center_with_border("Inventory is empty.")
@@ -306,13 +369,25 @@ def restock_item(inventory):
         pause()
 
 
+def show_update_header(width=UI_CONFIG[0]):
+    """Display the update perfume ASCII banner/header (Scent Refresh)."""
+    border(width)
+    center_with_border(r" ____                 _     ____       __               _     ", width, COLOR_YELLOW)
+    center_with_border(r"/ ___|  ___ ___ _ __ | |_  |  _ \ ___ / _|_ __ ___  ___| |__  ", width, COLOR_YELLOW)
+    center_with_border(r"\___ \ / __/ _ \ '_ \| __| | |_) / _ \ |_| '__/ _ \/ __| '_ \ ", width, COLOR_YELLOW)
+    center_with_border(r" ___) | (_|  __/ | | | |_  |  _ <  __/  _| | |  __/\__ \ | | |", width, COLOR_YELLOW)
+    center_with_border(r"|____/ \___\___|_| |_|\__| |_| \_\___|_| |_|  \___||___/_| |_|", width, COLOR_YELLOW)
+    border(width)
+
+
 def update_item(inventory):
     """Update existing perfume details inside dictionary."""
     while True:
         clear_screen()
-        border()
-        center_with_border("UPDATE PERFUME ITEM")
-        border()
+        width = UI_CONFIG[0]
+        show_update_header(width)
+        center_with_border("UPDATE PERFUME ITEM", width, COLOR_YELLOW)
+        border(width)
 
         if not inventory:
             center_with_border("Inventory is empty.")
@@ -382,12 +457,24 @@ def update_item(inventory):
         pause()
 
 
+def show_delete_header(width=UI_CONFIG[0]):
+    """Display the delete perfume ASCII banner/header (De-Scent)."""
+    border(width)
+    center_with_border(r" ____            ____                 _   ", width, COLOR_YELLOW)
+    center_with_border(r"|  _ \  ___     / ___|  ___ ___ _ __ | |_ ", width, COLOR_YELLOW)
+    center_with_border(r"| | | |/ _ \____\___ \ / __/ _ \ '_ \| __|", width, COLOR_YELLOW)
+    center_with_border(r"| |_| |  __/_____|__) | (_|  __/ | | | |_ ", width, COLOR_YELLOW)
+    center_with_border(r"|____/ \___|    |____/ \___\___|_| |_|\__|", width, COLOR_YELLOW)
+    border(width)
+
+
 def delete_item(inventory):
     """Delete a perfume item from inventory list."""
     clear_screen()
-    border()
-    center_with_border("DELETE PERFUME ITEM")
-    border()
+    width = UI_CONFIG[0]
+    show_delete_header(width)
+    center_with_border("DELETE PERFUME ITEM", width, COLOR_YELLOW)
+    border(width)
 
     if not inventory:
         center_with_border("Inventory is empty.")
@@ -420,6 +507,18 @@ def delete_item(inventory):
     pause()
 
 
+def show_inventory_header(width=UI_CONFIG[0]):
+    """Display the inventory ASCII banner/header (Scentory)."""
+    border(width)
+    center_with_border(r" ____                 _                   ", width, COLOR_YELLOW)
+    center_with_border(r"/ ___|  ___ ___ _ __ | |_ ___  _ __ _   _ ", width, COLOR_YELLOW)
+    center_with_border(r"\___ \ / __/ _ \ '_ \| __/ _ \| '__| | | |", width, COLOR_YELLOW)
+    center_with_border(r" ___) | (_|  __/ | | | || (_) | |  | |_| |", width, COLOR_YELLOW)
+    center_with_border(r"|____/ \___\___|_| |_|\__\___/|_|   \__, |", width, COLOR_YELLOW)
+    center_with_border(r"                                    |___/ ", width, COLOR_YELLOW)
+    border(width)
+
+
 def inventory_menu(inventory):
     """Inventory management menu using tuples for options."""
     options = (
@@ -432,7 +531,14 @@ def inventory_menu(inventory):
     )
     
     while True:
-        display_menu("INVENTORY MANAGEMENT", options)
+        clear_screen()
+        width = UI_CONFIG[0]
+        show_inventory_header(width)
+        center_with_border("INVENTORY MANAGEMENT", width, COLOR_YELLOW)
+        border(width)
+        for idx, option in enumerate(options, 1):
+            center_with_border(f"{idx}. {option}", width)
+        border(width)
         choice = input(f"Choose option (1-{len(options)}): ").strip()
         
         if choice == "1":
@@ -450,11 +556,34 @@ def inventory_menu(inventory):
 
 
 # ==================== Shopping & Cart ==================== #
+def show_shop_header(width=UI_CONFIG[0]):
+    """Display the shop ASCII banner/header."""
+    border(width)
+    center_with_border("  _                      __   ____  _                 ", width, COLOR_YELLOW)
+    center_with_border(" | |   _   _ _ __ ___   /_/  / ___|| |__   ___  _ __  ", width, COLOR_YELLOW)
+    center_with_border(" | |  | | | | '_ ` _ \\ / _ \\ \\___ \\| '_ \\ / _ \\| '_ \\ ", width, COLOR_YELLOW)
+    center_with_border(" | |__| |_| | | | | | |  __/  ___) | | | | (_) | |_) |", width, COLOR_YELLOW)
+    center_with_border(" |_____\\__,_|_| |_| |_|\\___| |____/|_| |_|\\___/| .__/ ", width, COLOR_YELLOW)
+    center_with_border("                                               |_|    ", width, COLOR_YELLOW)
+    border(width)
+
+
+def show_cart_header(width=UI_CONFIG[0]):
+    """Display the cart ASCII banner/header (Scent Stash)."""
+    border(width)
+    center_with_border(r" ____                 _     ____  _            _     ", width, COLOR_YELLOW)
+    center_with_border(r"/ ___|  ___ ___ _ __ | |_  / ___|| |_ __ _ ___| |__  ", width, COLOR_YELLOW)
+    center_with_border(r"\___ \ / __/ _ \ '_ \| __| \___ \| __/ _` / __| '_ \ ", width, COLOR_YELLOW)
+    center_with_border(r" ___) | (_|  __/ | | | |_   ___) | || (_| \__ \ | | |", width, COLOR_YELLOW)
+    center_with_border(r"|____/ \___\___|_| |_|\__| |____/ \__\__,_|___/_| |_|", width, COLOR_YELLOW)
+    border(width)
+
+
 def add_to_cart(inventory, cart):
     """Add item dictionary into cart list."""
     clear_screen()
-    border()
-    center_with_border("AVAILABLE PRODUCTS")
+    show_shop_header()
+    center_with_border("AVAILABLE PRODUCTS", UI_CONFIG[0], COLOR_YELLOW)
     border()
 
     in_stock = [i for i in inventory if i.get("quantity", 0) > 0]
@@ -516,55 +645,64 @@ def add_to_cart(inventory, cart):
 
 def view_cart(cart):
     """View shopping cart content."""
-    clear_screen()
-    border()
-    center_with_border("YOUR SHOPPING CART")
-    border()
-
-    if not cart:
-        center_with_border("Your cart is empty.")
+    while True:
+        clear_screen()
+        show_cart_header()
+        center_with_border("YOUR SHOPPING CART", UI_CONFIG[0], COLOR_YELLOW)
         border()
-        pause()
-        return
 
-    header = f"{'ID':<4} | {'Name':<26} | {'Price ($)':<10} | {'Qty':<5} | {'Subtotal ($)':<12}"
-    center_with_border(header)
-    border()
+        if not cart:
+            center_with_border("Your cart is empty.")
+            border()
+            pause()
+            return
 
-    total = 0.0
-    for item in cart:
-        subtotal = item["price"] * item["quantity"]
-        total += subtotal
-        row = f"{item['id']:<4} | {item['name']:<26} | ${item['price']:<9.2f} | {item['quantity']:<5} | ${subtotal:<11.2f}"
-        center_with_border(row)
+        header = f"{'ID':<4} | {'Name':<26} | {'Price ($)':<10} | {'Qty':<5} | {'Subtotal ($)':<12}"
+        center_with_border(header)
+        border()
 
-    border()
-    center_with_border(f"TOTAL AMOUNT: ${total:.2f}")
-    border()
+        total = 0.0
+        for item in cart:
+            subtotal = item["price"] * item["quantity"]
+            total += subtotal
+            row = f"{item['id']:<4} | {item['name']:<26} | ${item['price']:<9.2f} | {item['quantity']:<5} | ${subtotal:<11.2f}"
+            center_with_border(row)
 
-    print("\nOptions: [1] Remove Item | [2] Clear Cart | [3] Back")
-    choice = input("Choose option: ").strip()
+        border()
+        center_with_border(f"TOTAL AMOUNT: ${total:.2f}")
+        border()
 
-    if choice == "1":
-        rem_id = get_int("Enter Item ID to remove: ")
-        item = next((c for c in cart if c["id"] == rem_id), None)
-        if item:
-            cart.remove(item)
-            print(f"Removed '{item['name']}'.")
+        print("\nOptions: [1] Remove Item | [2] Clear Cart | [3] Back")
+        choice = input("Choose option: ").strip()
+
+        if choice == "1":
+            rem_id = get_int("Enter Item ID to remove: ")
+            item = next((c for c in cart if c["id"] == rem_id), None)
+            if item:
+                cart.remove(item)
+                print(f"Removed '{item['name']}'.")
+            else:
+                print("Item not found in cart.")
+            pause()
+            continue
+        elif choice == "2":
+            cart.clear()
+            print("Cart cleared!")
+            pause()
+            continue
+        elif choice == "3" or not choice:
+            return
         else:
-            print("Item not found in cart.")
-        pause()
-    elif choice == "2":
-        cart.clear()
-        print("Cart cleared!")
-        pause()
+            print("Invalid option.")
+            pause()
+            continue
 
 
 def checkout(inventory, cart):
     """Process payment checkout and print receipt using tuples and dicts."""
     clear_screen()
-    border()
-    center_with_border("CHECKOUT")
+    show_shop_header()
+    center_with_border("CHECKOUT", UI_CONFIG[0], COLOR_YELLOW)
     border()
 
     if not cart:
@@ -592,6 +730,16 @@ def checkout(inventory, cart):
         pause()
         return
 
+    header = f"{'ID':<4} | {'Name':<26} | {'Price ($)':<10} | {'Qty':<5} | {'Subtotal ($)':<12}"
+    center_with_border(header)
+    border()
+
+    for item in cart:
+        subtotal = item["price"] * item["quantity"]
+        row = f"{item['id']:<4} | {item['name']:<26} | ${item['price']:<9.2f} | {item['quantity']:<5} | ${subtotal:<11.2f}"
+        center_with_border(row)
+
+    border()
     total = sum(item["price"] * item["quantity"] for item in cart)
     center_with_border(f"TOTAL PAYABLE AMOUNT: ${total:.2f}")
     border()
@@ -660,16 +808,26 @@ def shop_menu(inventory, cart):
     while True:
         clear_screen()
         width = UI_CONFIG[0]
+        show_shop_header(width)
+
+        # Immediately display available products
+        center_with_border("AVAILABLE PRODUCTS", width, COLOR_YELLOW)
         border(width)
-        center_with_border("  _                      __   ____  _                 ", width)
-        center_with_border(" | |   _   _ _ __ ___   /_/  / ___|| |__   ___  _ __  ", width)
-        center_with_border(" | |  | | | | '_ ` _ \\ / _ \\ \\___ \\| '_ \\ / _ \\| '_ \\ ", width)
-        center_with_border(" | |__| |_| | | | | | |  __/  ___) | | | | (_) | |_) |", width)
-        center_with_border(" |_____\\__,_|_| |_| |_|\\___| |____/|_| |_|\\___/| .__/ ", width)
-        center_with_border("                                               |_|    ", width)
+        in_stock = [i for i in inventory if i.get("quantity", 0) > 0]
+        if not in_stock:
+            center_with_border("No products currently in stock.", width)
+        else:
+            header = f"{'ID':<4} | {'Name':<22} | {'Brand':<18} | {'Category':<14} | {'Price ($)':<10} | {'Stock':<6}"
+            center_with_border(header, width)
+            border(width)
+            for i in in_stock:
+                row = f"{i['id']:<4} | {i['name']:<22} | {i['brand']:<18} | {i['category']:<14} | ${i['price']:<9.2f} | {i['quantity']:<6}"
+                center_with_border(row, width)
         border(width)
+
+        # Display menu options
         for idx, option in enumerate(options, 1):
-            center_with_border(f"{idx}. {option}")
+            center_with_border(f"{idx}. {option}", width)
         border(width)
         choice = input(f"Choose option (1-{len(options)}): ").strip()
         
@@ -695,70 +853,118 @@ def get_initial_users():
     ]
 
 
+def show_register_header(width=UI_CONFIG[0]):
+    """Display the registration ASCII banner/header (Scent Me In)."""
+    border(width)
+    center_with_border(r" ____                 _     __  __        ___       ", width, COLOR_YELLOW)
+    center_with_border(r"/ ___|  ___ ___ _ __ | |_  |  \/  | ___  |_ _|_ __  ", width, COLOR_YELLOW)
+    center_with_border(r"\___ \ / __/ _ \ '_ \| __| | |\/| |/ _ \  | || '_ \ ", width, COLOR_YELLOW)
+    center_with_border(r" ___) | (_|  __/ | | | |_  | |  | |  __/  | || | | |", width, COLOR_YELLOW)
+    center_with_border(r"|____/ \___\___|_| |_|\__| |_|  |_|\___| |___|_| |_|", width, COLOR_YELLOW)
+    center_with_border("", width)
+    center_with_border(r'"Join the circle of scent lovers. Register to curate your personal fragrance collection!"', width, COLOR_QUOTE)
+    border(width)
+
+
 def register_user(users):
     """Register a new customer account dynamically."""
-    clear_screen()
-    border()
-    center_with_border("REGISTER NEW CUSTOMER ACCOUNT")
-    border()
+    while True:
+        clear_screen()
+        show_register_header()
+        center_with_border("REGISTER NEW CUSTOMER ACCOUNT", UI_CONFIG[0], COLOR_YELLOW)
+        center_with_border("Type '0' at any prompt to cancel and return to menu.", UI_CONFIG[0], COLOR_QUOTE)
+        border()
 
-    username = input("Enter Username: ").strip()
-    if not username:
-        print_error("Username cannot be empty.")
+        username = input("Enter Username: ").strip()
+        if username == '0':
+            return None
+        if not username:
+            print_error("Username cannot be empty.")
+            pause()
+            continue
+
+        if any(u["username"].lower() == username.lower() for u in users):
+            print_error("Username already exists. Please choose a different one.")
+            pause()
+            continue
+
+        password = input("Enter Password: ").strip()
+        if password == '0':
+            return None
+        if not password:
+            print_error("Password cannot be empty.")
+            pause()
+            continue
+
+        # New registrations default strictly to "customer" role
+        role = "customer"
+
+        new_user = {
+            "username": username,
+            "password": password,
+            "role": role
+        }
+        users.append(new_user)
+
+        border()
+        center_with_border(f"SUCCESS: Customer account created for '{username}'!", text_color=COLOR_SUCCESS)
+        border()
         pause()
-        return None
+        return new_user
 
-    if any(u["username"].lower() == username.lower() for u in users):
-        print_error("Username already exists. Please choose a different one.")
-        pause()
-        return None
 
-    password = input("Enter Password: ").strip()
-    if not password:
-        print_error("Password cannot be empty.")
-        pause()
-        return None
 
-    # New registrations default strictly to "customer" role
-    role = "customer"
-
-    new_user = {
-        "username": username,
-        "password": password,
-        "role": role
-    }
-    users.append(new_user)
-
-    border()
-    center_with_border(f"SUCCESS: Customer account created for '{username}'!", text_color=COLOR_SUCCESS)
-    border()
-    pause()
-    return new_user
-
+def show_login_header(width=UI_CONFIG[0]):
+    """Display the login ASCII banner/header (Step Into Lume)."""
+    border(width)
+    center_with_border(r" ____  _               ___       _          _                         ", width, COLOR_YELLOW)
+    center_with_border(r"/ ___|| |_ ___ _ __   |_ _|_ __ | |_ ___   | |   _   _ _ __ ___   ___ ", width, COLOR_YELLOW)
+    center_with_border(r"\___ \| __/ _ \ '_ \   | || '_ \| __/ _ \  | |  | | | | '_ ` _ \ / _ " + "\\", width, COLOR_YELLOW)
+    center_with_border(r" ___) | ||  __/ |_) |  | || | | | || (_) | | |__| |_| | | | | | |  __/", width, COLOR_YELLOW)
+    center_with_border(r"|____/ \__\___| .__/  |___|_| |_|\__\___/  |_____\__,_|_| |_| |_|\___|", width, COLOR_YELLOW)
+    center_with_border(r"              |_|                                                     ", width, COLOR_YELLOW)
+    center_with_border("", width)
+    center_with_border(r'"No elegance is possible without perfume. It is the unseen, unforgettable, ultimate accessory." — Coco Chanel', width, COLOR_QUOTE)
+    border(width)
 
 
 def login_user(users):
     """Log in an existing user dynamically."""
-    clear_screen()
-    border()
-    center_with_border("USER LOGIN")
-    border()
-
-    username = input("Enter Username: ").strip()
-    password = input("Enter Password: ").strip()
-
-    user = next((u for u in users if u["username"].lower() == username.lower() and u["password"] == password), None)
-
-    if user:
+    while True:
+        clear_screen()
+        show_login_header()
+        center_with_border("USER LOGIN", UI_CONFIG[0], COLOR_YELLOW)
+        center_with_border("Type '0' at any prompt to cancel and return to menu.", UI_CONFIG[0], COLOR_QUOTE)
         border()
-        center_with_border(f"WELCOME BACK, {user['username'].upper()} ({user['role'].upper()})!", text_color=COLOR_SUCCESS)
-        border()
-        pause()
-        return user
-    else:
-        print_error("Invalid username or password.")
-        pause()
-        return None
+
+        username = input("Enter Username: ").strip()
+        if username == '0':
+            return None
+        if not username:
+            print_error("Username cannot be empty.")
+            pause()
+            continue
+
+        password = input("Enter Password: ").strip()
+        if password == '0':
+            return None
+        if not password:
+            print_error("Password cannot be empty.")
+            pause()
+            continue
+
+        user = next((u for u in users if u["username"].lower() == username.lower() and u["password"] == password), None)
+
+        if user:
+            border()
+            center_with_border(f"WELCOME BACK, {user['username'].upper()} ({user['role'].upper()})!", text_color=COLOR_SUCCESS)
+            border()
+            pause()
+            return user
+        else:
+            print_error("Invalid username or password.")
+            pause()
+            continue
 
 
 def auth_menu(users):
