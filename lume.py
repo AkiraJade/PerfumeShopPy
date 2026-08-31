@@ -690,16 +690,16 @@ def get_initial_users():
     Format: list of dicts with 'username', 'password', and 'role'.
     """
     return [
-        {"username": "admin", "password": "123", "role": "admin"},
+        {"username": "Admin", "password": "admin123", "role": "admin"},
         {"username": "customer", "password": "123", "role": "customer"}
     ]
 
 
 def register_user(users):
-    """Register a new user dynamically."""
+    """Register a new customer account dynamically."""
     clear_screen()
     border()
-    center_with_border("REGISTER NEW ACCOUNT")
+    center_with_border("REGISTER NEW CUSTOMER ACCOUNT")
     border()
 
     username = input("Enter Username: ").strip()
@@ -719,11 +719,8 @@ def register_user(users):
         pause()
         return None
 
-    print("\nSelect Role:")
-    print("1. Customer")
-    print("2. Admin")
-    role_choice = input("Choose role (1-2, default 1): ").strip()
-    role = "admin" if role_choice == "2" else "customer"
+    # New registrations default strictly to "customer" role
+    role = "customer"
 
     new_user = {
         "username": username,
@@ -733,10 +730,11 @@ def register_user(users):
     users.append(new_user)
 
     border()
-    center_with_border(f"SUCCESS: Account created for '{username}' as {role.upper()}!", text_color=COLOR_SUCCESS)
+    center_with_border(f"SUCCESS: Customer account created for '{username}'!", text_color=COLOR_SUCCESS)
     border()
     pause()
     return new_user
+
 
 
 def login_user(users):
