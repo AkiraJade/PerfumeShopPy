@@ -683,27 +683,106 @@ def shop_menu(inventory, cart):
             break
 
 
-# ==================== Main Program Loop ==================== #
-def main():
-    """Main application loop."""
-    inventory = get_initial_inventory()
-    cart = []
-    main_options = ("Shop", "Inventory", "Exit")
+# ==================== User & Authentication ==================== #
+def get_initial_users():
+    """
+    Initialize starting registered users stored dynamically in memory.
+    Format: list of dicts with 'username', 'password', and 'role'.
+    """
+    return [
+        {"username": "admin", "password": "123", "role": "admin"},
+        {"username": "customer", "password": "123", "role": "customer"}
+    ]
+
+
+def register_user(users):
+    """Register a new user dynamically."""
+    clear_screen()
+    border()
+    center_with_border("REGISTER NEW ACCOUNT")
+    border()
+
+    username = input("Enter Username: ").strip()
+    if not username:
+        print_error("Username cannot be empty.")
+        pause()
+        return None
+
+    if any(u["username"].lower() == username.lower() for u in users):
+        print_error("Username already exists. Please choose a different one.")
+        pause()
+        return None
+
+    password = input("Enter Password: ").strip()
+    if not password:
+        print_error("Password cannot be empty.")
+        pause()
+        return None
+
+    print("\nSelect Role:")
+    print("1. Customer")
+    print("2. Admin")
+    role_choice = input("Choose role (1-2, default 1): ").strip()
+    role = "admin" if role_choice == "2" else "customer"
+
+    new_user = {
+        "username": username,
+        "password": password,
+        "role": role
+    }
+    users.append(new_user)
+
+    border()
+    center_with_border(f"SUCCESS: Account created for '{username}' as {role.upper()}!", text_color=COLOR_SUCCESS)
+    border()
+    pause()
+    return new_user
+
+
+def login_user(users):
+    """Log in an existing user dynamically."""
+    clear_screen()
+    border()
+    center_with_border("USER LOGIN")
+    border()
+
+    username = input("Enter Username: ").strip()
+    password = input("Enter Password: ").strip()
+
+    user = next((u for u in users if u["username"].lower() == username.lower() and u["password"] == password), None)
+
+    if user:
+        border()
+        center_with_border(f"WELCOME BACK, {user['username'].upper()} ({user['role'].upper()})!", text_color=COLOR_SUCCESS)
+        border()
+        pause()
+        return user
+    else:
+        print_error("Invalid username or password.")
+        pause()
+        return None
+
+
+def auth_menu(users):
+    """Authentication screen for Login or Register before accessing shop/inventory."""
+    auth_options = ("Login", "Register", "Exit")
 
     while True:
         show_banner()
         border()
-        center_with_border("MAIN MENU")
+        center_with_border("AUTHENTICATION SYSTEM")
         border()
-        for idx, opt in enumerate(main_options, 1):
+        for idx, opt in enumerate(auth_options, 1):
             center_with_border(f"{idx}. {opt}")
         border()
 
-        choice = input(f"Choose option (1-{len(main_options)}): ").strip()
+        choice = input(f"Choose option (1-{len(auth_options)}): ").strip()
         if choice == "1":
-            shop_menu(inventory, cart)
+            user = login_user(users)
+            if user:
+                return user
         elif choice == "2":
-            inventory_menu(inventory)
+            register_user(users)
         elif choice == "3":
             border()
             center_with_border("Thank you! Goodbye.")
@@ -711,5 +790,52 @@ def main():
             sys.exit(0)
 
 
+# ==================== Main Program Loop ==================== #
+def main():
+    """Main application loop."""
+    inventory = get_initial_inventory()
+    users = get_initial_users()
+    cart = []
+
+    while True:
+        # Prompt for login/register first
+        current_user = auth_menu(users)
+        
+        # Role-based menu options
+        role = current_user["role"]
+        
+        while True:
+            show_banner()
+            border()
+            center_with_border(f"LOGGED IN AS: {current_user['username'].upper()} [{role.upper()}]", text_color=COLOR_YELLOW)
+            border()
+
+            if role == "admin":
+                main_options = ("Shop", "Inventory", "Logout")
+            else:  # customer role
+                main_options = ("Shop", "Logout")
+
+            for idx, opt in enumerate(main_options, 1):
+                center_with_border(f"{idx}. {opt}")
+            border()
+
+            choice = input(f"Choose option (1-{len(main_options)}): ").strip()
+
+            if choice == "1":
+                shop_menu(inventory, cart)
+            elif role == "admin" and choice == "2":
+                inventory_menu(inventory)
+            elif (role == "admin" and choice == "3") or (role == "customer" and choice == "2"):
+                border()
+                center_with_border(f"Logged out from '{current_user['username']}'.")
+                border()
+                pause()
+                break  # Return to auth_menu for new login/registration
+            else:
+                print_error("Invalid option. Please try again.")
+                pause()
+
+
 if __name__ == "__main__":
     main()
+
